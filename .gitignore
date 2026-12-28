@@ -1,0 +1,15 @@
+.tools/
+**/bin/
+**/obj/
+.vs/
+artifacts/
+TestResults/
+*.db*
+*.log
+*.user
+*.pfx
+*.pubxml
+*.local.*
+*.zip
+.env*
+Data/

@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../SocksHub.Infrastructure/SocksHub.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>
