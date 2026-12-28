@@ -2,7 +2,8 @@
 $ErrorActionPreference='Stop'
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') {throw 'Requires hosted CI'}
 if (Get-Service SocksHub -ErrorAction SilentlyContinue) {throw 'Existing service'}
-$exe=Get-Item artifacts/release/*-Setup.exe
+$version=([xml](Get-Content Directory.Build.props -Raw)).Project.PropertyGroup.Version
+$exe=Get-Item "artifacts/release/SocksHub-$version-win-x64-Setup.exe"
 $folder=Join-Path $env:ProgramFiles SocksHub
 if (Test-Path $folder) {throw 'Existing installation'}
 try {
@@ -10,7 +11,7 @@ try {
     if ($setup.ExitCode) {throw "Setup exit $($setup.ExitCode)"}
     $svc=Get-Service SocksHub
     $svc.WaitForStatus('Running',[TimeSpan]::FromSeconds(20))
-    $pipe=[IO.Pipes.NamedPipeClientStream]::new('.', 'SocksHub.Control.v1',[IO.Pipes.PipeDirection]::InOut,[Security.Principal.TokenImpersonationLevel]::Identification)
+    $pipe=[IO.Pipes.NamedPipeClientStream]::new('.', 'SocksHub.Control.v1',[IO.Pipes.PipeDirection]::InOut,[IO.Pipes.PipeOptions]::Asynchronous,[Security.Principal.TokenImpersonationLevel]::Identification)
     try {
         $pipe.Connect(12000)
         $writer=[IO.StreamWriter]::new($pipe)

@@ -4,6 +4,7 @@ namespace SocksHub;
 
 public sealed partial class Dashboard
 {
+    static string BuildVersion => typeof(Dashboard).Assembly.GetName().Version!.ToString(3);
     void SavePrefs(Preferences p)
     {
         prefs = p;
@@ -22,7 +23,7 @@ public sealed partial class Dashboard
                 )
             );
             Alert(
-                T("当前版本 v1.0.0，最新版本 ", "Installed v1.0.0, latest ")
+                T($"当前版本 v{BuildVersion}，最新版本 ", $"Installed v{BuildVersion}, latest ")
                     + json.RootElement.GetProperty("tag_name").GetString()
             );
         }
@@ -143,7 +144,7 @@ public sealed partial class Dashboard
                     Clipboard.SetText("https://github.com/wzsg/SocksHub/releases/latest")
                 ),
                 Label(
-                    "   v1.0.0 · MIT · "
+                    $"   v{BuildVersion} · MIT · "
                         + (
                             Program.Service ? "Service"
                             : Program.Portable ? "Portable"
