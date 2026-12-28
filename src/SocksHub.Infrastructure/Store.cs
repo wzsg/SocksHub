@@ -12,6 +12,7 @@ public sealed class Store : IAccess, IDisposable
     readonly Dictionary<string, Credential> users = [];
     readonly Dictionary<string, Usage> stats = [];
     readonly Dictionary<string, long> totals = [];
+    readonly Dictionary<string, long> resets = [];
     readonly HashSet<string> dirty = [];
     readonly Dictionary<(string, bool), long> due = [];
     readonly Dictionary<IPAddress, (long Time, int Count)> attempts = [];
@@ -129,6 +130,9 @@ public sealed class Store : IAccess, IDisposable
                 stats.Remove(k);
             }
             totals.Remove(name);
+            resets[name] = resets.GetValueOrDefault(name) + 1;
+            due.Remove((name, true));
+            due.Remove((name, false));
         }
     }
 
@@ -244,6 +248,7 @@ public sealed class Store : IAccess, IDisposable
     )
     {
         long wait = 0;
+        long generation;
         lock (gate)
         {
             var name = user.Name;
@@ -253,6 +258,7 @@ public sealed class Store : IAccess, IDisposable
                 || !Valid(user)
             )
                 throw new UnauthorizedAccessException();
+            generation = resets.GetValueOrDefault(name);
             long total = totals.GetValueOrDefault(name) + bytes;
             if (user.QuotaMB > 0 && total > user.QuotaMB * 1048576)
             {
@@ -283,7 +289,10 @@ public sealed class Store : IAccess, IDisposable
         {
             lock (gate)
             {
-                if (totals.ContainsKey(user.Name))
+                if (
+                    generation == resets.GetValueOrDefault(user.Name)
+                    && totals.ContainsKey(user.Name)
+                )
                     totals[user.Name] = Math.Max(0, totals[user.Name] - bytes);
             }
             throw;
@@ -291,7 +300,7 @@ public sealed class Store : IAccess, IDisposable
         lock (gate)
         {
             string name = user.Name;
-            if (!users.ContainsKey(name))
+            if (generation != resets.GetValueOrDefault(name) || !users.ContainsKey(name))
                 return;
             string day = DateTime.Now.ToString(
                 "yyyy-MM-dd",

@@ -279,6 +279,7 @@ public sealed partial class Dashboard : Window
     {
         if (!state.Running && !state.Users.Any())
         {
+            Restore();
             Navigate(1);
             Editor(null);
             return;

@@ -19,7 +19,8 @@ public record Snapshot(
     Link[] Links,
     Usage[] Stats,
     Entry[] Logs,
-    string Error = ""
+    string Error = "",
+    DateTime? Started = null
 );
 
 public interface IHub : IAsyncDisposable
@@ -34,6 +35,7 @@ public sealed class Engine : IHub
     readonly CancellationTokenSource exit = new();
     readonly Task timer;
     Server? server;
+    DateTime? started;
 
     public Engine(string path)
     {
@@ -47,7 +49,7 @@ public sealed class Engine : IHub
             {
                 db.Event("Error", "", ex.Message);
             }
-        timer = Periodic();
+        timer = Task.Run(Periodic);
     }
 
     async Task Periodic()
@@ -84,6 +86,7 @@ public sealed class Engine : IHub
         var next = new Server(db.Config, db);
         next.Start();
         server = next;
+        started = DateTime.Now;
         db.Event("Info", "", "Started");
     }
 
@@ -93,6 +96,7 @@ public sealed class Engine : IHub
         {
             await server.DisposeAsync();
             server = null;
+            started = null;
             db.Event("Info", "", "Stopped");
             db.Flush();
         }
@@ -188,7 +192,8 @@ public sealed class Engine : IHub
                 server?.Links() ?? [],
                 db.Stats(),
                 db.Logs(),
-                error
+                error,
+                started
             );
         }
         finally

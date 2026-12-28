@@ -28,7 +28,11 @@ jobs:
             if ($LASTEXITCODE) { throw "Inno Setup unavailable" }
           }
           ./scripts/publish.ps1 -Compiler $compiler
-      - uses: actions/upload-artifact@v4
+      - name: Verify service installation, control pipe and uninstall
+        run: ./scripts/test-installer.ps1
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+      - uses: actions/upload-artifact@v7
         with:
           name: release-files
           path: artifacts/release/
@@ -41,11 +45,11 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: release-files
       - run: sha256sum --check SHA256SUMS.txt
-      - uses: actions/attest-build-provenance@v2
+      - uses: actions/attest-build-provenance@v4
         with:
           subject-path: |
             *.zip

@@ -76,7 +76,17 @@ public sealed class Server(
         {
             while (!ct.IsCancellationRequested)
             {
-                var client = await listener.AcceptTcpClientAsync(ct);
+                TcpClient client;
+                try
+                {
+                    client = await listener.AcceptTcpClientAsync(ct);
+                }
+                catch (SocketException ex) when (!ct.IsCancellationRequested)
+                {
+                    access.Event("Warn", "", ex.SocketErrorCode.ToString());
+                    await Task.Delay(250, ct);
+                    continue;
+                }
                 var ip = Access.Normalize(((IPEndPoint)client.Client.RemoteEndPoint!).Address);
                 lock (workers)
                 {

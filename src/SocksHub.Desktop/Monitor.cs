@@ -230,10 +230,10 @@ public sealed partial class Dashboard
             total.Text = Size(state.Stats.Where(x => x.Day == Today).Sum(x => x.Up + x.Down));
             dl.Text = "↓ " + T("下载 ", "Download ") + Size(down[60]) + "/s";
             ul.Text = "↑ " + T("上传 ", "Upload ") + Size(up[60]) + "/s";
-            var start = state.Logs.FirstOrDefault(x => x.Message == "Started");
+            var start = state.Started;
             uptime.Text =
                 state.Running && start != null
-                    ? (DateTime.Now - start.Time).ToString(@"hh\:mm\:ss")
+                    ? (DateTime.Now - start.Value).ToString(@"d\.hh\:mm\:ss")
                     : "";
             Plot();
             Fill(
